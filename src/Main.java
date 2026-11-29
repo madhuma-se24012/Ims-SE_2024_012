@@ -1,58 +1,89 @@
 package lms;
 
+import lms.exception.ItemNotAvailableException;
+import lms.exception.MemberNotFoundException;
 import lms.model.Book;
 import lms.model.DVD;
 import lms.model.Magazine;
-import lms.model.Student;
 import lms.model.Staff;
+import lms.model.Student;
 import lms.service.Library;
 
-public class Main {
+public class Main
+{
 
-    public static void main(String[] args) {
+    static void attempt(Library library, String itemId, String memberId)
+    {
+        try
+        {
+            library.borrowItem(itemId, memberId);
+        } catch (ItemNotAvailableException e) {
+            System.out.println("Cannot borrow: " + e.getMessage());
+        } catch (MemberNotFoundException e) {
+            System.out.println("Unknown member: " + e.getMemberId());
+        } finally {
+            System.out.println("  (attempt finished: item " + itemId + ", member " + memberId + ")");
+        }
+    }
+
+    public static void main(String[] args)
+    {
 
         Library library = new Library();
 
+        library.addItem(new Book("B001", "Clean Code", "Robert C. Martin"));
+        library.addItem(new DVD("D001", "Introduction to Algorithms", 120));
+        library.addItem(new Magazine("M001", "Software Weekly", 1));
+        library.addItem(new Book("B003", "Design Patterns", "Erich Gamma"));
+        library.addItem(new Book("B004", "Head First Java", "Kathy Sierra"));
 
-        Book book1 = new Book("B001", "Clean Code", "Robert C. Martin");
+        library.addMember(new Student("M001", "Nadeesha Perera"));
+        library.addMember(new Staff("M002", "Mr. Kasun Silva"));
 
-        DVD dvd1 = new DVD("D001", "Introduction to Algorithms", 120);
+        System.out.println("--- 1. Success ---");
+        attempt(library, "B001", "M001");
 
-        Magazine magazine1 = new Magazine("M001", "Software Weekly", 1);
+        System.out.println("--- 2. Already on loan (checked exception) ---");
+        attempt(library, "B001", "M002");
 
-        Student student1 = new Student("M001", "Nadeesha Perera");
+        System.out.println("--- 3. Unknown member (unchecked exception) ---");
+        attempt(library, "D001", "M999");
 
-        Staff staff1 = new Staff("M002", "Mr. Kasun Silva");
+        System.out.println("--- 4. Unknown item ---");
+        attempt(library, "X404", "M001");
 
-        library.addItem(book1);
-        library.addItem(dvd1);
-        library.addItem(magazine1);
+        System.out.println("--- 5. Returning something not on loan ---");
+        try
+        {
+            library.returnItem("D001");
+        }
+            catch (ItemNotAvailableException e)
+        {
+            System.out.println("Cannot return: " + e.getMessage());
+        }
 
-        library.addMember(student1);
-        library.addMember(staff1);
+        System.out.println("--- 6. Bad data (IllegalArgumentException) ---");
+        try
+        {
+            new Book("B002", " ", "Someone");
+        }
+            catch (IllegalArgumentException e) {
+            System.out.println("Invalid book: " + e.getMessage());
+        }
 
-        library.printAllLateFees(3);
+        System.out.println("--- 7. Student limit of 3 ---");
+        attempt(library, "M001", "M001");
+        attempt(library, "B003", "M001");
+        attempt(library, "B004", "M001");
 
-        System.out.println();
-
-        System.out.println("--- Loans ---");
-
-        library.lend(book1, student1);
-
-        library.lend(book1, staff1);
-
-        library.lend(dvd1, staff1);
-        library.lend(magazine1, staff1);
-
-        System.out.println();
-
-        System.out.println("--- Reservations ---");
-
-        library.reserveIfPossible(book1, staff1);
-        library.reserveIfPossible(dvd1, staff1);
-
-        System.out.println();
-
-        library.printMembersByActivity();
+        System.out.println("--- 8. Return frees a slot ---");
+        try
+        {
+            library.returnItem("B001");
+        }
+            catch (ItemNotAvailableException e) {
+            System.out.println("Cannot return: " + e.getMessage());
+        }
+        attempt(library, "B004", "M001");
     }
 }
