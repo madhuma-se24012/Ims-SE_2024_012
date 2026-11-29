@@ -77,6 +77,14 @@ public class Member implements Comparable<Member>
         setBorrowedCount(borrowedCount + 1);
     }
 
+    public void decrementBorrowedCount()
+    {
+        if (borrowedCount > 0)
+        {
+            borrowedCount--;
+        }
+    }
+
     @Override
     public int compareTo(Member other)
     {
