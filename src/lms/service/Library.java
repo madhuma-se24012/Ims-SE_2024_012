@@ -1,5 +1,7 @@
 package lms.service;
 
+import lms.exception.ItemNotAvailableException;
+import lms.exception.MemberNotFoundException;
 import lms.model.LibraryItem;
 import lms.model.Member;
 import lms.model.Book;
@@ -70,7 +72,44 @@ public class Library
         item.stream();
     }
 
-    public void lend(Loanable thing, Member member)
+    public Member findMember(String memberId)
+    {
+        for (Member member : members)
+        {
+            if (member.getMemberId().equals(memberId))
+            {
+                return member;
+            }
+        }
+        throw new MemberNotFoundException(memberId);
+    }
+
+    public LibraryItem findItem(String itemId) throws ItemNotAvailableException
+    {
+        for (LibraryItem item : items)
+        {
+            if (item.getId().equals(itemId))
+            {
+                return item;
+            }
+        }
+        throw new ItemNotAvailableException("No item with id '" + itemId + "'");
+    }
+
+    public void borrowItem(String itemId, String memberId) throws ItemNotAvailableException
+    {
+        LibraryItem item = findItem(itemId);
+        Member member = findMember(memberId);
+        item.loan(member);
+    }
+
+    public void returnItem(String itemId) throws ItemNotAvailableException
+    {
+        LibraryItem item = findItem(itemId);
+        item.returnItem();
+    }
+
+    public void lend(Loanable thing, Member member) throws ItemNotAvailableException
     {
         thing.loan(member);
     }
@@ -81,7 +120,8 @@ public class Library
         if (item instanceof Reservable r)
         {
             r.reserve(member);
-        } else
+        }
+        else
         {
             System.out.println(item.getTitle() + " cannot be reserved.");
         }
