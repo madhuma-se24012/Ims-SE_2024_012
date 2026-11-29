@@ -1,11 +1,13 @@
 package lms.model;
 
-public class Book extends LibraryItem implements Reservable {
+public class Book extends LibraryItem implements Reservable
+{
 
     private String author;
     private Member reservedBy;
 
-    public Book(String id, String title, String author) {
+    public Book(String id, String title, String author)
+    {
         super(id, title);
         setAuthor(author);
         this.reservedBy = null;
