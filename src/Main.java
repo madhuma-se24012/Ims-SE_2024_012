@@ -14,13 +14,13 @@ public class Main
 
     static void attempt(Library library, String itemId, String memberId)
     {
-        try
-        {
+        try {
             library.borrowItem(itemId, memberId);
-        } catch (ItemNotAvailableException e) {
+        }catch (ItemNotAvailableException e) {
             System.out.println("Cannot borrow: " + e.getMessage());
         } catch (MemberNotFoundException e) {
             System.out.println("Unknown member: " + e.getMemberId());
+
         } finally {
             System.out.println("  (attempt finished: item " + itemId + ", member " + memberId + ")");
         }

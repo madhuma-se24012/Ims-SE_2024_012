@@ -74,15 +74,17 @@ public class Library
 
     public Member findMember(String memberId)
     {
-        for (Member member : members)
+       for (Member member : members)
         {
-            if (member.getMemberId().equals(memberId))
+        if (member.getMemberId().equals(memberId))
             {
-                return member;
+               return member;
             }
         }
         throw new MemberNotFoundException(memberId);
-    }
+
+   }
+
 
     public LibraryItem findItem(String itemId) throws ItemNotAvailableException
     {
