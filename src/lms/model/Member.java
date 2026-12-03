@@ -1,116 +1,92 @@
+
 package lms.model;
 
-public class Member implements Comparable<Member>
-{
+public class Member implements Comparable<Member> {
 
     private String memberId;
     private String name;
     private int borrowedCount;
     private int maxBorrowLimit;
 
-    public Member(String memberId, String name, int maxBorrowLimit)
-    {
+    public Member(String memberId, String name, int maxBorrowLimit) {
         setMemberId(memberId);
         setName(name);
         setMaxBorrowLimit(maxBorrowLimit);
         setBorrowedCount(0);
     }
 
-    public String getMemberId()
-    {
+    public String getMemberId() {
         return memberId;
     }
 
-    public String getName()
-    {
+    public String getName() {
         return name;
     }
 
-    public int getBorrowedCount()
-    {
+    public int getBorrowedCount() {
         return borrowedCount;
     }
 
-    public int getMaxBorrowLimit()
-    {
+    public int getMaxBorrowLimit() {
         return maxBorrowLimit;
     }
 
-    public void setMemberId(String memberId)
-    {
-        if (memberId == null || memberId.isBlank())
-        {
+    public void setMemberId(String memberId) {
+        if (memberId == null || memberId.isBlank()) {
             throw new IllegalArgumentException("Member ID cannot be blank");
         }
         this.memberId = memberId;
     }
 
-    public void setName(String name)
-    {
-        if (name == null || name.isBlank())
-        {
+    public void setName(String name) {
+        if (name == null || name.isBlank()) {
             throw new IllegalArgumentException("Name cannot be blank");
         }
         this.name = name;
     }
 
-    public void setBorrowedCount(int borrowedCount)
-    {
-        if (borrowedCount < 0)
-        {
-            throw new IllegalArgumentException("Borrowed count cannot be negative");
+    public void setBorrowedCount(int borrowedCount) {
+        if (borrowedCount < 0) {
             throw new IllegalArgumentException(
-                    "Borrowed count cannot be negative");
+                    "Borrowed count cannot be negative"
+            );
         }
         this.borrowedCount = borrowedCount;
     }
 
-    public void setMaxBorrowLimit(int maxBorrowLimit)
-    {
-        if (maxBorrowLimit <= 0)
-        {
-            throw new IllegalArgumentException("Maximum borrow limit must be greater than zero");
+    public void setMaxBorrowLimit(int maxBorrowLimit) {
+        if (maxBorrowLimit <= 0) {
             throw new IllegalArgumentException(
-                    "Maximum borrow limit must be greater than zero");
+                    "Maximum borrow limit must be greater than zero"
+            );
         }
         this.maxBorrowLimit = maxBorrowLimit;
     }
 
-    public void incrementBorrowedCount()
-    {
+    public void incrementBorrowedCount() {
         setBorrowedCount(borrowedCount + 1);
     }
 
-    public void decrementBorrowedCount()
-    {
-        if (borrowedCount > 0)
-        {
+    public void decrementBorrowedCount() {
+        if (borrowedCount > 0) {
             borrowedCount--;
         }
     }
 
     @Override
-    public int compareTo(Member other)
-    {
-        return Integer.compare(other.borrowedCount, this.borrowedCount);
+    public int compareTo(Member other) {
+        return Integer.compare(
+                other.borrowedCount,
+                this.borrowedCount
+        );
     }
 
     @Override
-    public String toString()
-    {
+    public String toString() {
         return getClass().getSimpleName()
                 + "{id='" + memberId
                 + "', name='" + name
                 + "', borrowedCount=" + borrowedCount
                 + ", limit=" + maxBorrowLimit + "}";
-    }
-
-}
-    @Override
-    public int compareTo(Member other)
-    {
-       return Integer.compare(
-                other.borrowedCount,
-                this.borrowedCount);
     }
 }

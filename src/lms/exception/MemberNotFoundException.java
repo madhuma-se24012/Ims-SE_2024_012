@@ -10,6 +10,8 @@ public class MemberNotFoundException extends RuntimeException
         this.memberId = memberId;
     }
 
-    public String getMemberId() { return memberId;
+    public String getMemberId()
+    {
+        return memberId;
     }
 }
