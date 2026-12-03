@@ -22,6 +22,7 @@ public class Book extends LibraryItem implements Reservable
     {
         if (author == null || author.isBlank())
         {
+        if (author == null || author.isBlank()) {
             throw new IllegalArgumentException("Author cannot be blank");
         }
         this.author = author;
@@ -50,12 +51,34 @@ public class Book extends LibraryItem implements Reservable
         {
             System.out.println(getTitle() + " is already reserved.");
         }
+    @Override
+    public void reserve(Member member)
+    {
+
+        if (reservedBy != null) {
+            System.out.println(getTitle() + " is already reserved.");
+            return;
+        }
+
+        reservedBy = member;
+
+        System.out.println(getTitle() + " reserved for " + member.getName());
     }
 
     @Override
     public void cancelReservation()
     {
         reservedBy = null;
+
+        if (reservedBy == null)
+        {
+            System.out.println(getTitle() + " has no reservation.");
+            return;
+        }
+
+        reservedBy = null;
+
+        System.out.println(getTitle() + " reservation cancelled.");
     }
 
     @Override

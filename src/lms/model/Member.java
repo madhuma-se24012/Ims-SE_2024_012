@@ -59,6 +59,8 @@ public class Member implements Comparable<Member>
         if (borrowedCount < 0)
         {
             throw new IllegalArgumentException("Borrowed count cannot be negative");
+            throw new IllegalArgumentException(
+                    "Borrowed count cannot be negative");
         }
         this.borrowedCount = borrowedCount;
     }
@@ -68,6 +70,8 @@ public class Member implements Comparable<Member>
         if (maxBorrowLimit <= 0)
         {
             throw new IllegalArgumentException("Maximum borrow limit must be greater than zero");
+            throw new IllegalArgumentException(
+                    "Maximum borrow limit must be greater than zero");
         }
         this.maxBorrowLimit = maxBorrowLimit;
     }
@@ -101,4 +105,12 @@ public class Member implements Comparable<Member>
                 + ", limit=" + maxBorrowLimit + "}";
     }
 
+}
+    @Override
+    public int compareTo(Member other)
+    {
+       return Integer.compare(
+                other.borrowedCount,
+                this.borrowedCount);
+    }
 }

@@ -4,6 +4,7 @@ import lms.exception.ItemNotAvailableException;
 
 public abstract class LibraryItem implements Loanable
 {
+public abstract class LibraryItem implements Loanable {
 
     private String id;
     private String title;
@@ -72,6 +73,21 @@ public abstract class LibraryItem implements Loanable
 
         isBorrowed = true;
         borrower = member;
+    public void loan(Member member)
+    {
+
+        if (isBorrowed) {
+            System.out.println(getTitle() + " is already on loan.");
+            return;
+        }
+
+        if (member.getBorrowedCount() >= member.getMaxBorrowLimit())
+        {
+            System.out.println(member.getName() + " has reached the maximum borrow limit.");
+            return;
+        }
+
+        isBorrowed = true;
         member.incrementBorrowedCount();
 
         System.out.println(getTitle() + " loaned to " + member.getName());
@@ -87,6 +103,14 @@ public abstract class LibraryItem implements Loanable
 
         borrower.decrementBorrowedCount();   // give the slot back
         borrower = null;
+    public void returnItem()
+    {
+        if (!isBorrowed)
+        {
+            System.out.println(getTitle() + " is not currently on loan.");
+            return;
+        }
+
         isBorrowed = false;
 
         System.out.println(getTitle() + " returned.");

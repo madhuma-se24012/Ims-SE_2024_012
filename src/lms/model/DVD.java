@@ -36,5 +36,11 @@ public class DVD extends LibraryItem
     public void stream()
     {
         System.out.println("Streaming \"" + getTitle() + "\" (" + durationMinutes + " min)...");
+    public void stream() {
+        System.out.println(
+                "Streaming \"" + getTitle()
+                        + "\" (" + durationMinutes + " min)...");
+
+
     }
 }
