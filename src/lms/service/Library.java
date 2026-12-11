@@ -129,4 +129,12 @@ public class Library {
         LibraryItem item = findItem(itemId);
         item.returnItem();
     }
+
+
+//getter method
+    public List<LibraryItem> getItems()
+    {
+        return Collections.unmodifiableList(items);
+    }
+
 }
