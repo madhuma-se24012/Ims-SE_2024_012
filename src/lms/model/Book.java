@@ -1,5 +1,7 @@
 
 package lms.model;
+import javax.swing.*;
+
 
 public class Book extends LibraryItem implements Reservable {
 
@@ -35,23 +37,19 @@ public class Book extends LibraryItem implements Reservable {
         }
 
         if (reservedBy != null) {
-            System.out.println(getTitle() + " is already reserved.");
             return;
         }
 
         reservedBy = member;
-        System.out.println(getTitle() + " reserved for " + member.getName());
     }
 
     @Override
     public void cancelReservation() {
         if (reservedBy == null) {
-            System.out.println(getTitle() + " has no reservation.");
             return;
         }
 
         reservedBy = null;
-        System.out.println(getTitle() + " reservation cancelled.");
     }
 
     @Override
