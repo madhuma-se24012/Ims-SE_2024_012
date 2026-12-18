@@ -20,6 +20,7 @@ public class DVD extends LibraryItem {
                     "Duration must be greater than zero."
             );
         }
+
         this.durationMinutes = durationMinutes;
     }
 
@@ -30,9 +31,8 @@ public class DVD extends LibraryItem {
 
     @Override
     public void stream() {
-        System.out.println(
-                "Streaming \"" + getTitle()
-                        + "\" (" + durationMinutes + " min)..."
+        throw new UnsupportedOperationException(
+                "Streaming is not supported by this library system."
         );
     }
 }
