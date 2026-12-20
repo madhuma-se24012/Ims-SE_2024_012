@@ -1,106 +1,73 @@
-
 package lms.service;
 
 import lms.exception.ItemNotAvailableException;
 import lms.exception.MemberNotFoundException;
+import lms.model.Book;
 import lms.model.LibraryItem;
 import lms.model.Member;
 import lms.model.Loanable;
 import lms.model.Reservable;
 
-import java.util.ArrayList;
-import java.util.Collections;
+import java.util.Comparator;
 import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.TreeMap;
+import java.util.stream.Collectors;
 
 public class Library
 {
 
-    private final List<LibraryItem> items = new ArrayList<>();
-    private final List<Member> members = new ArrayList<>();
+    private final Repository<LibraryItem> items =
+            new Repository<>(LibraryItem::getId);
+
+    private final Repository<Member> members =
+            new Repository<>(Member::getMemberId);
 
     public Library()
     {
+
     }
 
     public void addItem(LibraryItem item)
     {
-        if (item == null)
-        {
-            throw new IllegalArgumentException("Item cannot be null");
-        }
-
-        if (hasItem(item.getId()))
-        {
-            throw new IllegalArgumentException("Item ID already exists");
-        }
-
         items.add(item);
     }
 
     public void addMember(Member member)
     {
-        if (member == null)
-        {
-            throw new IllegalArgumentException("Member cannot be null");
-        }
-
         members.add(member);
     }
 
     public boolean hasItem(String id)
     {
-        for (LibraryItem item : items)
-        {
-            if (item.getId().equals(id))
-            {
-                return true;
-            }
-        }
-        return false;
+        return items.exists(id);
     }
 
     public boolean hasMember(String memberId)
     {
-        for (Member member : members)
-        {
-            if (member.getMemberId().equals(memberId))
-            {
-                return true;
-            }
-        }
-        return false;
+        return members.exists(memberId);
     }
 
     public Member findMember(String memberId)
     {
-        for (Member member : members)
-        {
-            if (member.getMemberId().equals(memberId))
-            {
-                return member;
-            }
-        }
-
-        throw new MemberNotFoundException(memberId);
+        return members.findById(memberId)
+              .orElseThrow(() -> new MemberNotFoundException(memberId));
     }
+
 
     public LibraryItem findItem(String itemId)
             throws ItemNotAvailableException
     {
 
-        for (LibraryItem item : items)
-        {
-            if (item.getId().equals(itemId))
-            {
-                return item;
-            }
-        }
-
-        throw new ItemNotAvailableException("No item with id '" + itemId + "'");
+        return items.findById(itemId)
+                .orElseThrow(() ->
+                        new ItemNotAvailableException("No item with id '" + itemId + "'"));
     }
 
     public void borrowItem(String itemId, String memberId)
-            throws ItemNotAvailableException {
+            throws ItemNotAvailableException
+    {
 
         LibraryItem item = findItem(itemId);
         Member member = findMember(memberId);
@@ -109,54 +76,115 @@ public class Library
     }
 
     public void returnItem(String itemId)
-            throws ItemNotAvailableException {
+            throws ItemNotAvailableException
+    {
 
         LibraryItem item = findItem(itemId);
         item.returnItem();
+
     }
 
     public void lend(Loanable thing, Member member)
-            throws ItemNotAvailableException {
+            throws ItemNotAvailableException
+    {
 
         thing.loan(member);
     }
 
-    public void reserveIfPossible(LibraryItem item, Member member) {
+    public void reserveIfPossible(
+            LibraryItem item, Member member)
+    {
 
-        if (item instanceof Reservable reservable) {
+        if (item instanceof Reservable reservable)
+        {
             reservable.reserve(member);
-        } else {
-            throw new IllegalArgumentException(
-                    "This item cannot be reserved"
-            );
+        }
+        else
+        {
+            throw new IllegalArgumentException("This item cannot be reserved");
         }
     }
-
-    public void streamIfPossible(LibraryItem item) {
-        item.stream();
+    public List<LibraryItem> getItems()
+    {
+        return items.findAll();
     }
 
-    public List<LibraryItem> getItems() {
-        return Collections.unmodifiableList(items);
+    public List<Member> getMembers()
+    {
+        return members.findAll();
     }
 
-    public List<Member> getMembers() {
-        return Collections.unmodifiableList(members);
+    public List<Member> getMembersByActivity()
+    {
+        return members.findAll()
+                .stream()
+                .sorted()
+                .collect(Collectors.toList());
     }
 
-    public List<Member> getMembersByActivity() {
-        List<Member> sortedMembers = new ArrayList<>(members);
-        Collections.sort(sortedMembers);
-        return Collections.unmodifiableList(sortedMembers);
+    public List<Double> getLateFees(int daysLate)
+    {
+        return items.findAll()
+                .stream()
+                .map(item -> item.calculateLateFee(daysLate))
+                .collect(Collectors.toList());
     }
 
-    public List<Double> getLateFees(int daysLate) {
-        List<Double> fees = new ArrayList<>();
+    public List<LibraryItem> searchItems(String keyword)
+    {
+        final String searchText =
+                (keyword == null ? "" : keyword)
+                        .trim()
+                        .toLowerCase(Locale.ROOT);
 
-        for (LibraryItem item : items) {
-            fees.add(item.calculateLateFee(daysLate));
-        }
+        return items.search(item ->
+        {
+            boolean matchesTitle =
+                    item.getTitle().toLowerCase(Locale.ROOT)
+                            .contains(searchText);
 
-        return Collections.unmodifiableList(fees);
+            boolean matchesId =
+                    item.getId().toLowerCase(Locale.ROOT)
+                            .contains(searchText);
+
+            boolean matchesAuthor = false;
+
+            if (item instanceof Book book)
+            {
+                matchesAuthor =
+                        book.getAuthor().toLowerCase(Locale.ROOT)
+                                .contains(searchText);
+            }
+
+            return matchesTitle || matchesId || matchesAuthor;
+        });
     }
+
+    public List<LibraryItem> getAvailableItems()
+    {
+        return items.search(item -> !item.isBorrowed())
+                .stream()
+                .sorted(Comparator.comparing(LibraryItem::getTitle))
+                .collect(Collectors.toList());
+    }
+
+    public Map<String, Long> getLoansPerMember()
+    {
+        return items.search(LibraryItem::isBorrowed)
+                .stream()
+                .collect(Collectors.groupingBy(
+                        item -> item.getBorrower().getName(),
+                        TreeMap::new,
+                        Collectors.counting()));
+    }
+
+    public List<Member> getTopActiveMembers()
+    {
+        return members.findAll()
+                .stream()
+                .sorted()
+                .limit(3)
+                .collect(Collectors.toList());
+    }
+
 }

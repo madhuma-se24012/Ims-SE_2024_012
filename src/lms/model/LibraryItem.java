@@ -86,7 +86,7 @@ public abstract class LibraryItem implements Loanable
         borrower = member;
         member.incrementBorrowedCount();
 
-        //System.out.println(getTitle() + " returned. ");
+        System.out.println(getTitle() + " returned. ");
     }
 
     @Override
@@ -102,7 +102,7 @@ public abstract class LibraryItem implements Loanable
         borrower = null;
         isBorrowed = false;
 
-       // System.out.println(getTitle() + " returned.");
+       System.out.println(getTitle() + " returned.");
     }
 
     public abstract double calculateLateFee(int daysLate);
