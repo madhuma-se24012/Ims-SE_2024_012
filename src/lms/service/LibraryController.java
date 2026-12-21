@@ -11,12 +11,15 @@ import lms.model.Member;
 
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 
-public class LibraryController {
+public class LibraryController
+{
 
     private final Library library;
 
-    public LibraryController(Library library) {
+    public LibraryController(Library library)
+    {
         this.library = library;
     }
 
@@ -30,8 +33,8 @@ public class LibraryController {
         if (type == null || type.isBlank()
                 || id == null || id.isBlank()
                 || title == null || title.isBlank()
-                || detail == null || detail.isBlank()) {
-
+                || detail == null || detail.isBlank())
+        {
             throw new IllegalArgumentException("All fields are required");
         }
 
@@ -39,7 +42,8 @@ public class LibraryController {
         title = title.trim();
         detail = detail.trim();
 
-        if (library.hasItem(id)) {
+        if (library.hasItem(id))
+        {
             throw new IllegalArgumentException("Item ID already exists");
         }
 
@@ -53,12 +57,14 @@ public class LibraryController {
                 break;
 
             case "dvd":
+
                 int duration;
 
                 try
                 {
-                    duration = Integer.parseInt(detail.trim());
-                } catch (NumberFormatException e)
+                    duration = Integer.parseInt(detail);
+                }
+                catch (NumberFormatException e)
                 {
                     throw new IllegalArgumentException("Duration must be a whole number");
                 }
@@ -78,7 +84,8 @@ public class LibraryController {
                 try
                 {
                     issue = Integer.parseInt(detail);
-                } catch (NumberFormatException e)
+                }
+                catch (NumberFormatException e)
                 {
                     throw new IllegalArgumentException("Issue number must be a whole number");
                 }
@@ -102,14 +109,12 @@ public class LibraryController {
             throws ItemNotAvailableException,
             MemberNotFoundException
     {
-
         library.borrowItem(itemId, memberId);
     }
 
     public void giveBack(String itemId)
             throws ItemNotAvailableException
     {
-
         library.returnItem(itemId);
     }
 
@@ -122,4 +127,43 @@ public class LibraryController {
     {
         return library.getMembers();
     }
+
+    public List<LibraryItem> search(String keyword)
+    {
+        if (keyword == null || keyword.isBlank())
+        {
+            return library.getItems();
+        }
+
+        return library.searchItems(keyword);
+    }
+
+    public List<LibraryItem> getAvailableItems()
+    {
+        return library.getAvailableItems();
+    }
+
+    public Map<String, Long> getLoansPerMember()
+    {
+        return library.getLoansPerMember();
+    }
+
+    public List<Member> getTopActiveMembers()
+    {
+        return library.getTopActiveMembers();
+    }
+
+    public String loanReport()
+    {
+        StringBuilder sb = new StringBuilder("Items currently on loan:\n");
+
+        library.getLoansPerMember().forEach((name, count) ->
+                sb.append(name).append(": ").append(count).append("\n"));
+
+        sb.append("\nAvailable: ")
+                .append(library.getAvailableItems().size());
+
+        return sb.toString();
+    }
+
 }
