@@ -1,5 +1,6 @@
 package lms;
 
+import lms.dao.*;
 import lms.model.*;
 import lms.service.Library;
 import lms.service.LibraryController;
@@ -9,55 +10,38 @@ import javax.swing.SwingUtilities;
 
 public class GuiMain
 {
-
     public static void main(String[] args)
     {
+        Database.init();
 
-        Library library = new Library();
+        ItemDAO itemDAO = new ItemDAO();
+        MemberDAO memberDAO = new MemberDAO();
+        LoanDAO loanDAO = new LoanDAO();
 
-        library.addItem(
-                new Book("B001", "Clean Code", "Robert Martin"));
+        seedIfEmpty(itemDAO, memberDAO);
 
-        library.addItem(
-                new Book("B003", "Design Patterns", "Erich Gamma"));
+        LibraryController controller =
+                new LibraryController(new Library(), itemDAO, memberDAO, loanDAO);
+        controller.loadFromDatabase();
 
-        library.addItem(
-                new Book("B004", "Head First Java", "Kathy Sierra"));
+        SwingUtilities.invokeLater(() -> new MainFrame(controller).setVisible(true));
+    }
 
-        library.addItem(
-                new DVD("D001", "Java Tutorial", 120));
 
-        library.addItem(
-                new Magazine("M001", "Tech Monthly", 42));
-
-        library.addMember(
-                new Student("S001", "Nadeesha Perera"));
-
-        library.addMember(
-                new Staff("ST001", "Kamal Silva"));
-
-        try
+    private static void seedIfEmpty(ItemDAO itemDAO, MemberDAO memberDAO)
+    {
+        if (itemDAO.findAll().isEmpty())
         {
-            library.borrowItem("B001", "S999");
-        }
-        catch (Exception e)
-        {
-            System.out.println(e.getClass().getName() + ": " + e.getMessage());
+            itemDAO.insert(new Book("B001", "Clean Code", "Robert C. Martin"));
+            itemDAO.insert(new Book("B002", "Refactoring", "Martin Fowler"));
+            itemDAO.insert(new DVD("D001", "Introduction to Algorithms", 120));
+            itemDAO.insert(new Magazine("G001", "Software Weekly", 42));
         }
 
-        try
+        if (memberDAO.findAll().isEmpty())
         {
-            library.borrowItem("B001", "S999");
+            memberDAO.insert(new Student("M001", "Nadeesha Perera"));
+            memberDAO.insert(new Staff("M002", "Mr. Kasun Silva"));
         }
-        catch (Exception e)
-        {
-            System.out.println(e.getClass().getName() + ": " + e.getMessage());
-        }
-        LibraryController controller = new LibraryController(library);
-
-        SwingUtilities.invokeLater(() -> {
-            MainFrame frame = new MainFrame(controller);
-            frame.setVisible(true);
-        });
     }
 }
