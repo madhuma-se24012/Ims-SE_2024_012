@@ -28,3 +28,11 @@ bin/
 
 ### Mac OS ###
 .DS_Store
+*.db
+*.jar
+
+lms.db
+lib/*.jar
+
+target/
+
