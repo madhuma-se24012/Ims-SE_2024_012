@@ -66,7 +66,7 @@ public class DaoDemo
         System.out.println("\nLoan recorded successfully.");
 
         System.out.println("\n===== OPEN LOANS =====");
-//**
+
         List<String[]> openLoans = loanDAO.findOpenLoans();
 
         for (String[] loan :loanDAO.findOpenLoans()) {
@@ -101,6 +101,7 @@ public class DaoDemo
         } catch (DataAccessException e) {
             System.out.println("Rejected: " + e.getMessage());
         }
+
 
     }
 }
