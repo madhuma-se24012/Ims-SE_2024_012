@@ -1,13 +1,12 @@
-
 package lms.service;
 
+import lms.dao.ItemDAO;
+import lms.dao.LoanDAO;
+import lms.dao.MemberDAO;
+import lms.exception.DataAccessException;
 import lms.exception.ItemNotAvailableException;
 import lms.exception.MemberNotFoundException;
-import lms.model.Book;
-import lms.model.DVD;
-import lms.model.Magazine;
-import lms.model.LibraryItem;
-import lms.model.Member;
+import lms.model.*;
 
 import java.util.List;
 import java.util.Locale;
@@ -15,118 +14,141 @@ import java.util.Map;
 
 public class LibraryController
 {
-
     private final Library library;
+    private final ItemDAO itemDAO;
+    private final MemberDAO memberDAO;
+    private final LoanDAO loanDAO;
 
-    public LibraryController(Library library)
+    public LibraryController(Library library, ItemDAO itemDAO,
+                             MemberDAO memberDAO, LoanDAO loanDAO)
     {
         this.library = library;
+        this.itemDAO = itemDAO;
+        this.memberDAO = memberDAO;
+        this.loanDAO = loanDAO;
     }
 
-    public void addItem(
-            String type,
-            String id,
-            String title,
-            String detail)
+    public void loadFromDatabase()
     {
+        itemDAO.findAll().forEach(library::addItem);
+        memberDAO.findAll().forEach(library::addMember);
 
-        if (type == null || type.isBlank()
-                || id == null || id.isBlank()
-                || title == null || title.isBlank()
-                || detail == null || detail.isBlank())
+        for (String[] loan : loanDAO.findOpenLoans())
         {
-            throw new IllegalArgumentException("All fields are required");
+            try
+            {
+                library.borrowItem(loan[0], loan[1]);
+            }
+            catch (ItemNotAvailableException e)
+            {
+                throw new DataAccessException("Could not restore the loan of " + loan[0], e);
+            }
         }
+    }
 
+    public void addItem(String type, String id, String title, String detail)
+    {
+        requireFields(type, id, title, detail);
         id = id.trim();
-        title = title.trim();
-        detail = detail.trim();
 
         if (library.hasItem(id))
         {
             throw new IllegalArgumentException("Item ID already exists");
         }
 
-        LibraryItem item;
+        LibraryItem item = createItem(type.trim(), id, title.trim(), detail.trim());
 
-        switch (type.trim().toLowerCase(Locale.ROOT))
-        {
-
-            case "book":
-                item = new Book(id, title, detail);
-                break;
-
-            case "dvd":
-
-                int duration;
-
-                try
-                {
-                    duration = Integer.parseInt(detail);
-                }
-                catch (NumberFormatException e)
-                {
-                    throw new IllegalArgumentException("Duration must be a whole number");
-                }
-
-                if (duration <= 0)
-                {
-                    throw new IllegalArgumentException("DVD duration must be greater than zero.");
-                }
-
-                item = new DVD(id, title, duration);
-                break;
-
-            case "magazine":
-
-                int issue;
-
-                try
-                {
-                    issue = Integer.parseInt(detail);
-                }
-                catch (NumberFormatException e)
-                {
-                    throw new IllegalArgumentException("Issue number must be a whole number");
-                }
-
-                if (issue <= 0)
-                {
-                    throw new IllegalArgumentException("Issue number must be greater than zero");
-                }
-
-                item = new Magazine(id, title, issue);
-                break;
-
-            default:
-                throw new IllegalArgumentException("Invalid item type");
-        }
-
+        itemDAO.insert(item);
         library.addItem(item);
     }
 
+    private LibraryItem createItem(String type, String id, String title, String detail)
+    {
+        return switch (type.toLowerCase(Locale.ROOT))
+        {
+            case "book" -> new Book(id, title, detail);
+            case "dvd" -> new DVD(id, title, positiveNumber(detail, "Duration"));
+            case "magazine" -> new Magazine(id, title, positiveNumber(detail, "Issue number"));
+            default -> throw new IllegalArgumentException("Invalid item type");
+        };
+    }
+
+    private int positiveNumber(String text, String name)
+    {
+        try
+        {
+            int number = Integer.parseInt(text);
+
+            if (number > 0)
+            {
+                return number;
+            }
+        }
+        catch (NumberFormatException ignored)
+        {
+        }
+        throw new IllegalArgumentException(name + " must be a whole number greater than zero");
+    }
+
+    private void requireFields(String... values)
+    {
+        for (String value : values)
+        {
+            if (value == null || value.isBlank())
+            {
+                throw new IllegalArgumentException("All fields are required");
+            }
+        }
+    }
+
+    public void addMember(String type, String id, String name)
+    {
+        requireFields(type, id, name);
+        id = id.trim();
+
+        if (library.hasMember(id))
+        {
+            throw new IllegalArgumentException("Member ID already exists");
+        }
+
+        Member member = type.equalsIgnoreCase("Staff")
+                ? new Staff(id, name.trim())
+                : new Student(id, name.trim());
+
+        memberDAO.insert(member);
+        library.addMember(member);
+    }
+
     public void borrow(String itemId, String memberId)
-            throws ItemNotAvailableException,
-            MemberNotFoundException
+            throws ItemNotAvailableException, MemberNotFoundException
     {
         library.borrowItem(itemId, memberId);
+
+        try
+        {
+            loanDAO.recordLoan(itemId, memberId);
+        }
+        catch (DataAccessException e)
+        {
+            library.returnItem(itemId);
+            throw e;
+        }
     }
 
-    public void giveBack(String itemId)
-            throws ItemNotAvailableException
+    public void giveBack(String itemId) throws ItemNotAvailableException
     {
         library.returnItem(itemId);
+        loanDAO.recordReturn(itemId);
     }
+
+    public List<String[]> loanHistory()
+    { return loanDAO.history(); }
 
     public List<LibraryItem> getItems()
-    {
-        return library.getItems();
-    }
+    { return library.getItems(); }
 
     public List<Member> getMembers()
-    {
-        return library.getMembers();
-    }
+    { return library.getMembers(); }
 
     public List<LibraryItem> search(String keyword)
     {
@@ -134,24 +156,17 @@ public class LibraryController
         {
             return library.getItems();
         }
-
         return library.searchItems(keyword);
     }
 
     public List<LibraryItem> getAvailableItems()
-    {
-        return library.getAvailableItems();
-    }
+    { return library.getAvailableItems(); }
 
     public Map<String, Long> getLoansPerMember()
-    {
-        return library.getLoansPerMember();
-    }
+    { return library.getLoansPerMember(); }
 
     public List<Member> getTopActiveMembers()
-    {
-        return library.getTopActiveMembers();
-    }
+    { return library.getTopActiveMembers(); }
 
     public String loanReport()
     {
@@ -160,10 +175,7 @@ public class LibraryController
         library.getLoansPerMember().forEach((name, count) ->
                 sb.append(name).append(": ").append(count).append("\n"));
 
-        sb.append("\nAvailable: ")
-                .append(library.getAvailableItems().size());
-
+        sb.append("\nAvailable: ").append(library.getAvailableItems().size());
         return sb.toString();
     }
-
 }
