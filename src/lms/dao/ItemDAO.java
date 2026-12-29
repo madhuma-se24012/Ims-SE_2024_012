@@ -15,7 +15,8 @@ import java.util.List;
 
 public class ItemDAO
 {
-    public void insert(LibraryItem item) {
+    public void insert(LibraryItem item)
+    {
 
         String sql =
                 "INSERT INTO items (id, type, title, detail) " +
@@ -23,18 +24,24 @@ public class ItemDAO
 
         String detail = "";
 
-        if (item instanceof Book book) {
+        if (item instanceof Book book)
+        {
             detail = book.getAuthor();
 
-        } else if (item instanceof DVD dvd) {
+        }
+        else if (item instanceof DVD dvd)
+        {
             detail = String.valueOf(dvd.getDurationMinutes());
 
-        } else if (item instanceof Magazine magazine) {
+        }
+        else if (item instanceof Magazine magazine)
+        {
             detail = String.valueOf(magazine.getIssueNumber());
         }
 
         try (Connection con = Database.getConnection();
-             PreparedStatement ps = con.prepareStatement(sql)) {
+             PreparedStatement ps = con.prepareStatement(sql))
+        {
 
             ps.setString(1, item.getId());
             ps.setString(2, item.getClass().getSimpleName());
@@ -43,14 +50,15 @@ public class ItemDAO
 
             ps.executeUpdate();
 
-        } catch (SQLException e) {
-            throw new DataAccessException(
-                    "Could not insert item: " + item.getId(), e
-            );
+        }
+        catch (SQLException e)
+        {
+            throw new DataAccessException("Could not insert item: " + item.getId(), e);
         }
     }
 
-    public List<LibraryItem> findAll() {
+    public List<LibraryItem> findAll()
+    {
 
         List<LibraryItem> items = new ArrayList<>();
 
@@ -58,9 +66,11 @@ public class ItemDAO
 
         try (Connection con = Database.getConnection();
              PreparedStatement ps = con.prepareStatement(sql);
-             ResultSet rs = ps.executeQuery()) {
+             ResultSet rs = ps.executeQuery())
+        {
 
-            while (rs.next()) {
+            while (rs.next())
+            {
 
                 String id = rs.getString("id");
                 String type = rs.getString("type");
@@ -97,7 +107,8 @@ public class ItemDAO
                 items.add(item);
             }
 
-        } catch (SQLException | IllegalArgumentException e) {
+        }
+        catch (SQLException | IllegalArgumentException e) {
             throw new DataAccessException(
                     "Could not retrieve items", e
             );

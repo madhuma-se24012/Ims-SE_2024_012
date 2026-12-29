@@ -1,4 +1,3 @@
-
 package lms.model;
 
 import lms.exception.ItemNotAvailableException;
@@ -63,7 +62,8 @@ public abstract class LibraryItem implements Loanable
     }
 
     @Override
-    public void loan(Member member) throws ItemNotAvailableException {
+    public void loan(Member member) throws ItemNotAvailableException
+    {
 
         if (member == null)
         {

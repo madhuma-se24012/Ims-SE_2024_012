@@ -69,7 +69,8 @@ public class DaoDemo
 
         List<String[]> openLoans = loanDAO.findOpenLoans();
 
-        for (String[] loan :loanDAO.findOpenLoans()) {
+        for (String[] loan :loanDAO.findOpenLoans())
+        {
 
             System.out.println(
                     "Item ID: " + loan[0] +

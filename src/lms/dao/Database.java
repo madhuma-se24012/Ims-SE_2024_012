@@ -55,7 +55,8 @@ public class Database
                         "FOREIGN KEY (member_id) REFERENCES members(id))";
 
         try (Connection con = getConnection();
-             Statement stmt = con.createStatement()) {
+             Statement stmt = con.createStatement())
+        {
 
             stmt.execute(itemsTable);
             stmt.execute(membersTable);
