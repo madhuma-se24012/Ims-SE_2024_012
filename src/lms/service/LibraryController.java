@@ -14,6 +14,8 @@ import java.util.Map;
 
 public class LibraryController
 {
+    private static final int DEFAULT_LOAN_DAYS = 14;
+
     private final Library library;
     private final ItemDAO itemDAO;
     private final MemberDAO memberDAO;
@@ -46,7 +48,7 @@ public class LibraryController
         }
     }
 
-    public void addItem(String type, String id, String title, String detail)
+    public synchronized void addItem(String type, String id, String title, String detail)
     {
         requireFields(type, id, title, detail);
         id = id.trim();
@@ -84,8 +86,9 @@ public class LibraryController
                 return number;
             }
         }
-        catch (NumberFormatException ignored)
+        catch (NumberFormatException e)
         {
+
         }
         throw new IllegalArgumentException(name + " must be a whole number greater than zero");
     }
@@ -101,7 +104,7 @@ public class LibraryController
         }
     }
 
-    public void addMember(String type, String id, String name)
+    public synchronized void addMember(String type, String id, String name)
     {
         requireFields(type, id, name);
         id = id.trim();
@@ -119,7 +122,7 @@ public class LibraryController
         library.addMember(member);
     }
 
-    public void borrow(String itemId, String memberId)
+    public synchronized void borrow(String itemId, String memberId)
             throws ItemNotAvailableException, MemberNotFoundException
     {
         library.borrowItem(itemId, memberId);
@@ -135,10 +138,20 @@ public class LibraryController
         }
     }
 
-    public void giveBack(String itemId) throws ItemNotAvailableException
+    public synchronized void giveBack(String itemId) throws ItemNotAvailableException
     {
         library.returnItem(itemId);
         loanDAO.recordReturn(itemId);
+    }
+
+    public int loanDays()
+    {
+        return Integer.getInteger("lms.loan.days", DEFAULT_LOAN_DAYS);
+    }
+
+    public int countOverdue()
+    {
+        return loanDAO.countOverdue(loanDays());
     }
 
     public List<String[]> loanHistory()

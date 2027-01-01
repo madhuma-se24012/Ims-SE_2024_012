@@ -14,14 +14,16 @@ import java.util.List;
 
 public class MemberDAO
 {
-    public void insert(Member member) {
+    public void insert(Member member)
+    {
 
         String sql =
                 "INSERT INTO members (id, name, type) " +
                         "VALUES (?, ?, ?)";
 
         try (Connection con = Database.getConnection();
-             PreparedStatement ps = con.prepareStatement(sql)) {
+             PreparedStatement ps = con.prepareStatement(sql))
+        {
 
             ps.setString(1, member.getMemberId());
             ps.setString(2, member.getName());
@@ -30,15 +32,15 @@ public class MemberDAO
 
             ps.executeUpdate();
 
-        } catch (SQLException e) {
-            throw new DataAccessException(
-                    "Could not insert member: " +
-                            member.getMemberId(), e
-            );
+        }
+        catch (SQLException e)
+        {
+            throw new DataAccessException("Could not insert member: " + member.getMemberId(), e);
         }
     }
 
-    public List<Member> findAll() {
+    public List<Member> findAll()
+    {
 
         List<Member> members = new ArrayList<>();
 
@@ -46,9 +48,11 @@ public class MemberDAO
 
         try (Connection con = Database.getConnection();
              PreparedStatement ps = con.prepareStatement(sql);
-             ResultSet rs = ps.executeQuery()) {
+             ResultSet rs = ps.executeQuery())
+        {
 
-            while (rs.next()) {
+            while (rs.next())
+            {
 
                 String id = rs.getString("id");
                 String name = rs.getString("name");
@@ -56,7 +60,8 @@ public class MemberDAO
 
                 Member member;
 
-                switch (type) {
+                switch (type)
+                {
 
                     case "STUDENT":
                         member = new Student(id, name);
@@ -75,7 +80,8 @@ public class MemberDAO
                 members.add(member);
             }
 
-        } catch (SQLException | IllegalArgumentException e) {
+        } catch (SQLException | IllegalArgumentException e)
+        {
             throw new DataAccessException(
                     "Could not retrieve members", e
             );

@@ -1,14 +1,15 @@
-
 package lms.model;
 import javax.swing.*;
 
 
-public class Book extends LibraryItem implements Reservable {
+public class Book extends LibraryItem implements Reservable
+{
 
     private String author;
     private Member reservedBy;
 
-    public Book(String id, String title, String author) {
+    public Book(String id, String title, String author)
+    {
         super(id, title);
         setAuthor(author);
         this.reservedBy = null;
@@ -18,8 +19,10 @@ public class Book extends LibraryItem implements Reservable {
         return author;
     }
 
-    public void setAuthor(String author) {
-        if (author == null || author.isBlank()) {
+    public void setAuthor(String author)
+    {
+        if (author == null || author.isBlank())
+        {
             throw new IllegalArgumentException("Author cannot be blank");
         }
         this.author = author;
@@ -31,12 +34,15 @@ public class Book extends LibraryItem implements Reservable {
     }
 
     @Override
-    public void reserve(Member member) {
-        if (member == null) {
+    public void reserve(Member member)
+    {
+        if (member == null)
+        {
             throw new IllegalArgumentException("Member cannot be null");
         }
 
-        if (reservedBy != null) {
+        if (reservedBy != null)
+        {
             return;
         }
 
@@ -44,8 +50,10 @@ public class Book extends LibraryItem implements Reservable {
     }
 
     @Override
-    public void cancelReservation() {
-        if (reservedBy == null) {
+    public void cancelReservation()
+    {
+        if (reservedBy == null)
+        {
             return;
         }
 

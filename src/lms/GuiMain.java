@@ -7,6 +7,7 @@ import lms.service.LibraryController;
 import lms.ui.MainFrame;
 
 import javax.swing.SwingUtilities;
+import java.awt.*;
 
 public class GuiMain
 {
@@ -44,4 +45,5 @@ public class GuiMain
             memberDAO.insert(new Staff("M002", "Mr. Kasun Silva"));
         }
     }
+    
 }
